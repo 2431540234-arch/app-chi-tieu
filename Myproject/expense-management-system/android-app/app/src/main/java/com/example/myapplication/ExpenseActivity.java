@@ -8,22 +8,15 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.lifecycleScope;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.expenseapp.data.repository.ExpenseRepository;
-import com.expenseapp.model.Expense;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import kotlinx.coroutines.launch;
-
 public class ExpenseActivity extends AppCompatActivity {
-    private ExpenseRepository expenseRepository;
     private RecyclerView expenseRecyclerView;
     private ExpenseAdapter expenseAdapter;
     private ProgressBar progressBar;
@@ -33,8 +26,6 @@ public class ExpenseActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_expenses);
-
-        expenseRepository = new ExpenseRepository();
 
         ImageButton backButton = findViewById(R.id.btnBack);
         expenseRecyclerView = findViewById(R.id.rvExpenses);
@@ -56,26 +47,21 @@ public class ExpenseActivity extends AppCompatActivity {
         progressBar.setVisibility(android.view.View.VISIBLE);
         emptyState.setVisibility(android.view.View.GONE);
 
-        lifecycleScope.launch(() -> {
-            try {
-                List<Expense> expenses = expenseRepository.getAllExpenses();
-                
-                if (expenses == null || expenses.isEmpty()) {
-                    emptyState.setVisibility(android.view.View.VISIBLE);
-                    expenseRecyclerView.setVisibility(android.view.View.GONE);
-                } else {
-                    expenseRecyclerView.setVisibility(android.view.View.VISIBLE);
-                    emptyState.setVisibility(android.view.View.GONE);
-                    expenseAdapter.updateData(expenses);
-                }
-            } catch (Exception e) {
-                Toast.makeText(ExpenseActivity.this, "Failed to load expenses: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                emptyState.setText("Error loading expenses");
+        // Temporary offline list to keep app usable before backend integration.
+        expenseRecyclerView.postDelayed(() -> {
+            List<ExpenseItem> expenses = new ArrayList<>();
+            expenses.add(new ExpenseItem("Coffee", 2.5, "Food", "2026-05-10"));
+            expenses.add(new ExpenseItem("Bus ticket", 1.2, "Transport", "2026-05-10"));
+
+            if (expenses.isEmpty()) {
                 emptyState.setVisibility(android.view.View.VISIBLE);
-            } finally {
-                progressBar.setVisibility(android.view.View.GONE);
+                expenseRecyclerView.setVisibility(android.view.View.GONE);
+            } else {
+                expenseRecyclerView.setVisibility(android.view.View.VISIBLE);
+                emptyState.setVisibility(android.view.View.GONE);
+                expenseAdapter.updateData(expenses);
             }
-            return null;
-        });
+            progressBar.setVisibility(android.view.View.GONE);
+        }, 500);
     }
 }

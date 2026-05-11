@@ -238,3 +238,150 @@ Nếu cần, có thể mở rộng note này theo dạng file-by-file chi tiết
 - Thêm `TextView` hiển thị tên app ở vùng hero trong `app/src/main/res/layout/activity_main.xml` (id: `tvAppName`, dùng `@string/app_name`).
 
 Ghi chú nhanh: nếu muốn hiển thị tên theo font riêng hoặc đặt gần biểu tượng coin, mình có thể điều chỉnh `activity_main.xml` (kích thước, margin, fontFamily hoặc chuyển sang ConstraintLayout positioning).
+
+---
+
+## 12) Thiết Kế Lại Màn Hình Auth (10/05/2026)
+
+### Tổng Quan
+Thiết kế lại hoàn toàn màn hình đăng nhập và đăng ký với nền xanh mới, bố cục thẻ hiện đại và UX cải thiện.
+
+### Những Thay Đổi Chi Tiết
+
+#### Layout Files
+- **activity_login.xml** - Thiết kế lại hoàn toàn
+  - Nền: `@color/figma_green` (xanh lá cây thay vì drawable)
+  - Nút quay lại: `ImageView` (ic_back_arrow)
+  - Tiêu đề: "Hello Welcome Back" (26sp, đậm, trắng)
+  - Phụ đề: "You have a account" (13sp, trắng)
+  - Thẻ trắng: wrap_content height, 16dp border radius, không có elevation
+  - 2 trường nhập: Email, Password (EditText với đường gạch chân 2dp)
+  - Nút: "Login" (55dp height, 28dp radius, chữ trắng trên xanh)
+  - Link: "Don't have account? Register" (xanh #3D5AFE)
+  - Trang trí: Hình ảnh tiền xu (100dp, góc dưới-phải, offset -20dp)
+
+- **activity_register.xml** - Cùng thiết kế như login
+  - 3 trường nhập: Username, Email, Password
+  - Văn bản nút: "Register"
+  - Link: "You have a account? Sign in"
+  - Cùng nền xanh và kiểu card
+
+#### Java Files
+- **LoginActivity.java**
+  - Thay đổi từ `ImageButton` thành `ImageView` (btnBack)
+  - Thay đổi trường nhập: `TextInputEditText` → `EditText` (etEmail, etPassword)
+  - Thay đổi ID nút: `btnLogin` → `btnLoginSubmit`
+  - Xóa `ProgressBar`
+  - Cập nhật ID link: `txtRegisterLink` → `tvGoToRegister`
+  - Đơn giản hóa luồng đăng nhập (offline tạm thời)
+
+- **RegisterActivity.java**
+  - Thay đổi từ `ImageButton` thành `ImageView` (btnBack)
+  - Cập nhật ID nút: `btnRegister` → `btnRegisterSubmit`
+  - Cập nhật ID nhập: `inputUsername/inputEmail/inputPassword` → `etUsername/etEmail/etPassword`
+  - Cập nhật ID link: `txtSignInLink` → `tvGoToLogin`
+  - Thêm kiểm tra form (tất cả trường bắt buộc)
+  - Thêm logic điều hướng
+
+#### Tài Nguyên Drawable Được Tạo
+- **ic_back_arrow.xml** - Biểu tượng mũi tên trái (Material Design)
+- **ic_email.xml** - Biểu tượng phong bao
+- **ic_lock.xml** - Biểu tượng khóa
+- **ic_person.xml** - Biểu tượng người dùng
+
+### Xây Dựng & Triển Khai
+- ✅ BUILD SUCCESSFUL (đăng nhập)
+- ✅ BUILD SUCCESSFUL (đăng ký)
+- ✅ Cài đặt trên Pixel_5(AVD) - 11
+
+### Các Tính Năng Thiết Kế Chính
+- **Màu Sắc**: 
+  - Xanh chính: `@color/figma_green` (#34C759)
+  - Văn bản: Trắng (tiêu đề), #555555 (nhập), #A0A0A0 (gợi ý)
+  - Link: #3D5AFE (xanh dương)
+  - Đường phân cách: #555555 (2dp chiều cao)
+
+- **Typography**:
+  - Tiêu đề: 26sp đậm trắng
+  - Phụ đề: 13sp trắng
+  - Nhập: 14sp
+  - Link: 12sp
+
+- **Khoảng Cách**:
+  - Padding card: 24dp ngang, 32dp dọc
+  - Top margin (tiêu đề đến btnBack): 48dp
+  - Khoảng cách nhập: 20dp giữa các trường (trừ đầu tiên)
+  - Top margin nút: 40dp
+  - Top margin link: 24dp
+
+- **Thành Phần**:
+  - Card radius: 16dp
+  - Button radius: 28dp
+  - Button height: 55dp
+  - Icon sizes: 20dp
+
+### Các ID Chính
+**LoginActivity:**
+- btnBack (ImageView)
+- tvTitle, tvSubtitle (TextView)
+- etEmail, etPassword (EditText)
+- btnLoginSubmit (MaterialButton)
+- tvGoToRegister (TextView - link)
+
+**RegisterActivity:**
+- btnBack (ImageView)
+- tvTitle, tvSubtitle (TextView)
+- etUsername, etEmail, etPassword (EditText)
+- btnRegisterSubmit (MaterialButton)
+- tvGoToLogin (TextView - link)
+
+### Kiểm Tra Điều Hướng
+1. **Login → Register**: Nhấn link "Don't have account?" → Mở RegisterActivity
+2. **Register → Login**: Nhấn link "Sign in" → Mở LoginActivity
+3. **Back**: ImageView btnBack → Gọi finish()
+4. **Form Validation**: 
+   - Login: Email & Password bắt buộc
+   - Register: Username & Email & Password bắt buộc
+   - Toast nếu trống
+
+### Thay Đổi So Với Phiên Bản Cũ
+| Thành Phần | Cũ | Mới |
+|-----------|-----|-----|
+| Nền | bg_hero_panel drawable | @color/figma_green |
+| Back Button | ImageButton 36dp | ImageView wrap_content |
+| Input | TextInputEditText | EditText |
+| Button IDs | btnLogin / btnRegister | btnLoginSubmit / btnRegisterSubmit |
+| Link IDs | txtRegisterLink / txtSignInLink | tvGoToRegister / tvGoToLogin |
+| Card Layout | ScrollView fixed 360dp/390dp | wrap_content linear |
+| ProgressBar | Có | Không |
+| Form Check | Không | Có |
+
+### Lưu Ý Kỹ Thuật
+- Các Icon (ic_back_arrow, ic_email, ic_lock, ic_person) được tạo dưới dạng Vector XML
+- Màu sắc sử dụng color resources (@color/figma_green)
+- LinearLayout dùng để căn giữa và sắp xếp các thành phần
+- Tint được áp dụng trên ImageView để thay đổi màu icon
+- TextColorHint để đặt màu gợi ý của EditText
+
+### Quy Trình Build & Deploy
+```bash
+# Xây dựng Debug APK
+.\gradlew :app:assembleDebug
+
+# Cài đặt trên emulator
+.\gradlew :app:installDebug
+```
+
+### Trạng Thái Kiểm Tra
+✅ Cả 2 màn hình đều biên dịch và cài đặt trên trình giả lập
+✅ Điều hướng: Đăng nhập ↔ Đăng ký ↔ Nút quay lại hoạt động
+✅ Kiểm tra form đang hoạt động
+✅ Giao diện phù hợp với thông số kỹ thuật thiết kế
+
+### Tiếp Theo
+- Implement backend API cho login/register
+- Thêm biểu tượng loading/spinner khi đang xác thực
+- Thêm validation email format
+- Xử lý lỗi từ server (duplicate user, invalid credentials, etc.)
+- Lưu authentication token (SharedPreferences hoặc DataStore)
+- Tạo SplashScreen để kiểm tra đã login hay chưa

@@ -2,7 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="figma_green">#2DBE60</color>
+    <color name="figma_green">#34C759</color>
     <color name="figma_green_dark">#1E8F47</color>
     <color name="figma_green_soft">#E9F8EF</color>
     <color name="figma_card_bg">#FFFDFDFD</color>

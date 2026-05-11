@@ -8,18 +8,16 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.expenseapp.model.Expense;
-
 import java.util.List;
 
 public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseViewHolder> {
-    private List<Expense> expenses;
+    private List<ExpenseItem> expenses;
 
-    public ExpenseAdapter(List<Expense> expenses) {
+    public ExpenseAdapter(List<ExpenseItem> expenses) {
         this.expenses = expenses;
     }
 
-    public void updateData(List<Expense> newExpenses) {
+    public void updateData(List<ExpenseItem> newExpenses) {
         this.expenses = newExpenses;
         notifyDataSetChanged();
     }
@@ -33,7 +31,7 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseV
 
     @Override
     public void onBindViewHolder(@NonNull ExpenseViewHolder holder, int position) {
-        Expense expense = expenses.get(position);
+        ExpenseItem expense = expenses.get(position);
         holder.bind(expense);
     }
 
@@ -56,9 +54,9 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseV
             tvDate = itemView.findViewById(R.id.tvExpenseDate);
         }
 
-        public void bind(Expense expense) {
+        public void bind(ExpenseItem expense) {
             tvTitle.setText(expense.getTitle() != null ? expense.getTitle() : "N/A");
-            tvAmount.setText(String.format("$%.2f", expense.getAmount() != null ? expense.getAmount() : 0));
+            tvAmount.setText(String.format("$%.2f", expense.getAmount()));
             tvCategory.setText(expense.getCategory() != null ? expense.getCategory() : "Other");
             tvDate.setText(expense.getDate() != null ? expense.getDate() : "");
         }

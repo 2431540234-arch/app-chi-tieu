@@ -2,42 +2,27 @@ package com.example.myapplication;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ImageButton;
-import android.widget.ProgressBar;
+import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.lifecycleScope;
 
-import com.expenseapp.data.api.LoginRequest;
-import com.expenseapp.data.api.TokenHolder;
-import com.expenseapp.data.repository.AuthRepository;
-import com.expenseapp.data.storage.SecureStorage;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputEditText;
-
-import kotlinx.coroutines.launch;
 
 public class LoginActivity extends AppCompatActivity {
-    private AuthRepository authRepository;
-    private SecureStorage secureStorage;
-    private ProgressBar progressBar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        authRepository = new AuthRepository();
-        secureStorage = new SecureStorage(this);
-
-        ImageButton backButton = findViewById(R.id.btnBack);
-        MaterialButton loginButton = findViewById(R.id.btnLogin);
-        TextInputEditText emailInput = findViewById(R.id.inputEmail);
-        TextInputEditText passwordInput = findViewById(R.id.inputPassword);
-        TextView registerLink = findViewById(R.id.txtRegisterLink);
-        progressBar = findViewById(R.id.progressBar);
+        ImageView backButton = findViewById(R.id.btnBack);
+        MaterialButton loginButton = findViewById(R.id.btnLoginSubmit);
+        EditText emailInput = findViewById(R.id.etEmail);
+        EditText passwordInput = findViewById(R.id.etPassword);
+        TextView registerLink = findViewById(R.id.tvGoToRegister);
 
         backButton.setOnClickListener(v -> finish());
 
@@ -52,34 +37,21 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            performLogin(email, password, loginButton, progressBar);
+            performLogin(email, password, loginButton);
         });
     }
 
-    private void performLogin(String email, String password, MaterialButton loginButton, ProgressBar progressBar) {
+    private void performLogin(String email, String password, MaterialButton loginButton) {
         loginButton.setEnabled(false);
-        progressBar.setVisibility(android.view.View.VISIBLE);
 
-        lifecycleScope.launch(() -> {
-            try {
-                LoginRequest request = new LoginRequest(email, password);
-                var response = authRepository.login(request);
-                
-                TokenHolder.INSTANCE.setToken(response.getToken());
-                secureStorage.saveToken(response.getToken());
-                
-                Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
-                
-                Intent intent = new Intent(LoginActivity.this, ExpenseActivity.class);
-                startActivity(intent);
-                finish();
-            } catch (Exception e) {
-                Toast.makeText(LoginActivity.this, "Login failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            } finally {
-                loginButton.setEnabled(true);
-                progressBar.setVisibility(android.view.View.GONE);
-            }
-            return null;
-        });
+        // Temporary offline flow: allow navigation without backend login.
+        loginButton.postDelayed(() -> {
+            loginButton.setEnabled(true);
+            Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(LoginActivity.this, ExpenseActivity.class);
+            startActivity(intent);
+            finish();
+        }, 600);
     }
 }
